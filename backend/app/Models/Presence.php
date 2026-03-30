@@ -15,8 +15,7 @@ class Presence extends Model
         'statut',
         'scanne_a',
         'notes',
-        'latitude',
-        'longitude',
+        'coordonnees',
     ];
 
     protected $casts = [

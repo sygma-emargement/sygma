@@ -17,8 +17,7 @@ class SessionEmargement extends Model
         'jeton',
         'jeton_expire_a',
         'cloture_a',
-        'latitude',
-        'longitude',
+        'coordonnees',
     ];
 
     protected $casts = [

@@ -6,17 +6,21 @@ use App\Exceptions\Emargement\DejaEmargeException;
 use App\Exceptions\Emargement\EtudiantNonInscritException;
 use App\Exceptions\Emargement\JetonExpireException;
 use App\Exceptions\Emargement\JetonInvalideException;
+use App\Exceptions\Emargement\TropEloigneException;
 use App\Exceptions\Seance\SeanceNonActiveException;
 use App\Models\Presence;
 use App\Models\Seance;
 use App\Models\SessionEmargement;
 use App\Models\User;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class EmargementService
 {
     protected const DUREE_VALIDITE_JETON = 20;
+
+    protected const DISTANCE_MAX = 50; // Distance maximale autorisée
 
     /**
      * Initialise une nouvelle session d'émargement pour une séance donnée.
@@ -30,13 +34,17 @@ class EmargementService
             throw new SeanceNonActiveException();
         }
 
+        $point = null;
+        if (! empty($coordonnees['latitude']) && ! empty($coordonnees['longitude'])) {
+            $point = DB::raw("ST_SetSRID(ST_Point({$coordonnees['longitude']}, {$coordonnees['latitude']}), 4326)::geography");
+        }
+
         return SessionEmargement::create([
             'seance_id' => $seance->id,
             'is_methode_qr' => $isMethodeQr,
             'jeton' => $isMethodeQr ? $this->genererJeton() : null,
             'jeton_expire_a' => $isMethodeQr ? Carbon::now()->addSeconds(self::DUREE_VALIDITE_JETON) : null,
-            'latitude' => $coordonnees['latitude'] ?? null,
-            'longitude' => $coordonnees['longitude'] ?? null,
+            'coordonnees' => $point,
         ]);
     }
 
@@ -65,9 +73,37 @@ class EmargementService
             throw new SeanceNonActiveException();
         }
 
-        // à faire plus tard : Logique de vérification de distance si $session->latitude est défini
+        // Vérification de distance si les coordonnées sont fournies
+        if ($session->coordonnees && ! empty($coordonneesEtudiant)) {
+            $this->verifierProximite($session, $coordonneesEtudiant);
+        }
 
         return $this->enregistrerPresence($session, $etudiant, $coordonneesEtudiant);
+    }
+
+    /**
+     * Vérifie si l'étudiant est à une distance raisonnable de l'enseignant.
+     *
+     * @throws \App\Exceptions\Emargement\TropEloigneException
+     */
+    public function verifierProximite(SessionEmargement $session, array $coordonneesEtudiant): void
+    {
+        if (empty($coordonneesEtudiant['latitude']) || empty($coordonneesEtudiant['longitude'])) {
+            return;
+        }
+
+        // Calcul de la distance en mètres via PostGIS
+        $distance = DB::table('sessions_emargement')
+            ->where('id', $session->id)
+            ->selectRaw('ST_Distance(coordonnees, ST_SetSRID(ST_Point(?, ?), 4326)::geography) as distance', [
+                $coordonneesEtudiant['longitude'],
+                $coordonneesEtudiant['latitude'],
+            ])
+            ->value('distance');
+
+        if ($distance > self::DISTANCE_MAX) {
+            throw new TropEloigneException();
+        }
     }
 
     /**
@@ -91,13 +127,17 @@ class EmargementService
             throw new EtudiantNonInscritException();
         }
 
+        $point = null;
+        if (! empty($coordonneesEtudiant['latitude']) && ! empty($coordonneesEtudiant['longitude'])) {
+            $point = DB::raw("ST_SetSRID(ST_Point({$coordonneesEtudiant['longitude']}, {$coordonneesEtudiant['latitude']}), 4326)::geography");
+        }
+
         return Presence::create([
             'session_emargement_id' => $session->id,
             'etudiant_id' => $etudiant->id,
             'statut' => 'present',
             'scanne_a' => Carbon::now(),
-            'latitude' => $coordonneesEtudiant['latitude'] ?? null,
-            'longitude' => $coordonneesEtudiant['longitude'] ?? null,
+            'coordonnees' => $point,
         ]);
     }
 
