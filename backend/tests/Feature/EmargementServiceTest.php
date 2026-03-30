@@ -126,4 +126,38 @@ class EmargementServiceTest extends FeatureTestCase
         $this->assertNotEquals($ancienJeton, $sessionUpdated->jeton);
         $this->assertTrue($sessionUpdated->jeton_expire_a->isFuture());
     }
+
+    public function test_valide_presence_si_etudiant_est_proche()
+    {
+        $seance = Seance::factory()->create(['debut_a' => now()->subHour(), 'fin_a' => now()->addHour()]);
+        // Position de l'enseignant (ex: Paris)
+        $coordsEnseignant = ['latitude' => 48.8566, 'longitude' => 2.3522];
+        $session = $this->service->demarrerSession($seance, true, $coordsEnseignant);
+
+        $etudiant = User::factory()->create(['groupe_id' => $seance->groupe_id]);
+        // Position de l'étudiant (très proche, env 10m)
+        $coordsEtudiant = ['latitude' => 48.8567, 'longitude' => 2.3523];
+
+        $presence = $this->service->validerPresenceParJeton($session->jeton, $etudiant, $coordsEtudiant);
+
+        $this->assertInstanceOf(Presence::class, $presence);
+        $this->assertNotNull($presence->coordonnees);
+    }
+
+    public function test_echoue_si_etudiant_est_trop_eloigne()
+    {
+        $seance = Seance::factory()->create(['debut_a' => now()->subHour(), 'fin_a' => now()->addHour()]);
+        // Position de l'enseignant (Paris)
+        $coordsEnseignant = ['latitude' => 48.8566, 'longitude' => 2.3522];
+        $session = $this->service->demarrerSession($seance, true, $coordsEnseignant);
+
+        $etudiant = User::factory()->create(['groupe_id' => $seance->groupe_id]);
+        // Position de l'étudiant (Loin, ex: Lyon)
+        $coordsEtudiant = ['latitude' => 45.7640, 'longitude' => 4.8357];
+
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage('Vous êtes trop éloigné du lieu de cours');
+
+        $this->service->validerPresenceParJeton($session->jeton, $etudiant, $coordsEtudiant);
+    }
 }

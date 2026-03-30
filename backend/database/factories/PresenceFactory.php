@@ -23,8 +23,7 @@ class PresenceFactory extends Factory
             'statut' => $statut,
             'scanne_a' => $statut === 'present' ? now() : null,
             'notes' => null,
-            'latitude' => null,
-            'longitude' => null,
+            'coordonnees' => null,
         ];
     }
 }

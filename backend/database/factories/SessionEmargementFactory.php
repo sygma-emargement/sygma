@@ -22,8 +22,7 @@ class SessionEmargementFactory extends Factory
             'is_methode_qr' => true,
             'jeton' => Str::random(32),
             'jeton_expire_a' => now()->addSeconds(20),
-            'latitude' => null,
-            'longitude' => null,
+            'coordonnees' => null,
         ];
     }
 }
