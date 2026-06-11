@@ -31,7 +31,7 @@
 > Docker n'est pas obligatoire — voir [Développement sans Docker](#développement-sans-docker) si vous préférez un setup local.
 
 ```bash
-git clone https://github.com/hyosua/sygma.git && cd sygma
+git clone https://github.com/sygma-emargement/sygma.git && cd sygma
 cp backend/.env.example backend/.env   # puis renseigner GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET
 cp frontend/.env.example frontend/.env
 make install   # build images + dépendances + migrations + seed

@@ -7,6 +7,8 @@
 - Yahaya Coulibaly
 - Hyosua Colleter
 
+> **Vous avez reçu le projet en ZIP ?** Installez les prérequis de votre OS (sections 1-3), décompressez l'archive, puis passez directement à la [section 4. Installation](#4-installation-commun). Les commandes `git` des sections suivantes ne s'appliquent pas à vous.
+
 ## Table des matières
 1. [Setup Windows (WSL)](#1-setup-windows-wsl)
 2. [Setup Mac](#2-setup-mac)
@@ -29,14 +31,14 @@
 - **VS Code** : Installez l'extension officielle **WSL** de Microsoft.
 - **Connexion WSL** : Cliquez sur le bouton bleu "><" en bas à gauche de VS Code → **Connect to WSL**.
 
-### Clonage
+### Récupérer le projet
 
-> **Important :** Ne clonez pas le projet dans vos dossiers Windows (`C:\Users\...`). Le code doit résider dans le système de fichiers Linux pour que Docker soit performant.
+> **Important :** Le code doit résider dans le système de fichiers Linux (pas dans `C:\Users\...`) pour que Docker soit performant. Si vous avez reçu un ZIP, copiez-le dans WSL avant de le décompresser : `cp /mnt/c/Users/<votre-nom>/Downloads/sygma.zip ~/projects/`
 
 ```bash
 cd ~
 mkdir -p projects && cd projects
-git clone https://github.com/hyosua/sygma.git
+git clone https://github.com/sygma-emargement/sygma.git
 cd sygma
 code .
 ```
@@ -57,7 +59,7 @@ Passez ensuite à la section [4. Installation](#4-installation-commun).
 ### Clonage
 
 ```bash
-git clone https://github.com/hyosua/sygma.git
+git clone https://github.com/sygma-emargement/sygma.git
 cd sygma
 code .
 ```
@@ -74,7 +76,7 @@ Passez ensuite à la section [4. Installation](#4-installation-commun).
 ### Clonage
 
 ```bash
-git clone https://github.com/hyosua/sygma.git
+git clone https://github.com/sygma-emargement/sygma.git
 cd sygma
 code .
 ```
