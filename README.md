@@ -85,6 +85,8 @@ code .
 
 ## 4. Installation (commun)
 
+> Cette section utilise Docker, **recommandé si vous travaillez en équipe** (environnement identique pour tous). Si vous travaillez seul et ne pouvez pas utiliser Docker, consultez la section [Développement sans Docker](./docs/doc_technique.md#développement-sans-docker) de la doc technique — attention, les commandes `make` de la section 8 ne fonctionneront pas sans Docker.
+
 ### 1. Copier les fichiers d'environnement
 ```bash
 cp backend/.env.example backend/.env
@@ -181,7 +183,7 @@ make npm-front install <package>  # Installer un package frontend
 make npm-back install <package>   # Installer un package Node (backend)
 ```
 
-Ces commandes s'exécutent à l'intérieur des conteneurs Docker. N'installez pas de paquets directement sur votre machine.
+Ces commandes s'exécutent à l'intérieur des conteneurs Docker. Si vous utilisez Docker, n'installez pas de paquets directement sur votre machine.
 
 ---
 

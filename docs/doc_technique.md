@@ -47,6 +47,8 @@ make start
 
 ### Développement sans Docker
 
+> **Mode solo uniquement.** Si vous travaillez en équipe, utilisez Docker - mélanger les deux setups dans une même équipe crée des divergences d'environnement (versions PHP/Node, config `.env`, hooks git).
+
 Si Docker n'est pas disponible ou non souhaité, le projet tourne avec un setup local classique.
 
 **Prérequis :** PHP 8.2+, Composer, Node 20+, PostgreSQL 16 (avec l'extension PostGIS si vous travaillez sur la géolocalisation)
